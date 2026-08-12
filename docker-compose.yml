@@ -1,0 +1,40 @@
+version: "3.8"
+
+services:
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_models:/root/.ollama
+    # Démarre le serveur, puis télécharge les modèles nécessaires au premier
+    # lancement (all-minilm pour les embeddings, phi3 pour la génération —
+    # ~2,5 Go au total, peut prendre du temps selon la connexion).
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        ollama serve &
+        sleep 5
+        ollama pull all-minilm
+        ollama pull phi3
+        wait
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    ports:
+      - "8501:8501"
+    environment:
+      - OLLAMA_HOST=http://ollama:11434
+      - OLLAMA_LLM_MODEL=phi3
+      - GROQ_API_KEY=${GROQ_API_KEY}
+    depends_on:
+      ollama:
+        condition: service_healthy
+
+volumes:
+  ollama_models:

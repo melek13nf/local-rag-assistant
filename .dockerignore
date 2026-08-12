@@ -1,0 +1,8 @@
+venv/
+__pycache__/
+*.pyc
+chroma_db/
+document.pdf
+.streamlit/secrets.toml
+.env
+.git/

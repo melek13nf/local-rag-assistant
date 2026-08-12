@@ -1,0 +1,15 @@
+venv/
+__pycache__/
+*.pyc
+chroma_db/
+
+# Document confidentiel de l'utilisateur — jamais publié
+document.pdf
+
+# Secrets — jamais publiés
+.streamlit/secrets.toml
+.env
+
+# Fichiers de modèle téléchargés manuellement (trop volumineux pour Git)
+*.gguf
+Modelfile
